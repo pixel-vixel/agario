@@ -25,8 +25,9 @@ def handle_data():
                 if ',' in data:
                     parts = data.split(',')     #*'id,x,y,r' -> [id, x, y, r]
                     if len(parts) == 4:
-                        p_id, x, y, r = map(int, parts)
-                        players[conn] = {"id": p_id, "x": x, "y": y, "r": r}
+                        p_id, x, y, r = map(int, parts[:4])
+                        name = parts[4]
+                        players[conn] = {"id": p_id, "x": x, "y": y, "r": r, 'name': name}
                         player_data[conn] = players[conn]
             except:
                 continue
@@ -54,11 +55,11 @@ def handle_data():
                 continue
             try:
                 packet = '|'.join([
-                    f"{p['id']},{p['x']},{p['x']},{p['r']}"
+                    f"{p['id']},{p['x']},{p['x']},{p['r']},{p['name']}"
                     for c, p in players.items() 
                     if c != conn or c not in eliminated  #!!!! and - or
                 ]) + "|"
-                #* packet -> '|0,23,334,45|1,435,66,99|5,-94,-234,67|'
+                #* packet -> '|0,23,334,45,name1|1,435,66,99,name2|5,-94,-234,67,,name3|'
                 conn.send(packet.encode())
             except:
                 to_remove.append(conn)
@@ -74,7 +75,7 @@ while True:
         conn, addr = sock.accept()
         conn.setblocking(False)
         id_counter += 1
-        players[conn] = {'id': id_counter, 'x': 0, 'y': 0, 'r': 20}
+        players[conn] = {'id': id_counter, 'x': 0, 'y': 0, 'r': 20, 'name': None}
         conn_ids[conn] = id_counter
         conn.send(f"{id_counter},0,0,20".encode())
     except:
