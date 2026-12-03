@@ -56,12 +56,13 @@ class Circle:
                 self.skin_cache_size = diam
             if self.skin_cache:
                 screen.blit(self.skin_cache, (self.skin_cache.get_rect(center=pos)))
+                return
         draw.circle(screen, self.color, (self.x, self.y), self.radius)
 
 #^ 2. Клас для гравця 
 class Player(Circle):
     def __init__(self, x, y, r, col, id, skin=None):
-        super().__init__(x, y, r, col)
+        super().__init__(x, y, r, col, skin)
         self.scale = 1
         self.id = id
         self.speed = 5
@@ -172,7 +173,7 @@ lose = False
 
 running = True
 
-p = Player(0, 0, 0, "#747542", my_id, skin_b64)
+p = Player(0, 0, 20, "#747542", my_id, skin_b64)
 
 foods = [Food() for _ in range(400) ]
 
